@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nely Game – Tebak Angka</title>
+
+<!-- Font Bubble -->
+<link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: linear-gradient(135deg, #ffe0f0, #ffc2e2, #ffd6f5);
+    --card: rgba(255, 240, 250, 0.95);
+    --accent: #ff69b4;
+    --text: #5a0040;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Bubblegum Sans', cursive;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .game-container {
+    background: var(--card);
+    padding: 35px 40px;
+    border-radius: 35px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    max-width: 400px;
+    width: 90%;
+    animation: pop 0.8s ease;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  h1 {
+    color: var(--accent);
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+  }
+
+  p {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+  }
+
+  input[type="number"] {
+    width: 120px;
+    padding: 8px;
+    font-size: 1.3rem;
+    border: 3px solid var(--accent);
+    border-radius: 20px;
+    outline: none;
+    text-align: center;
+    font-family: 'Bubblegum Sans', cursive;
+    margin-bottom: 10px;
+  }
+
+  button {
+    padding: 10px 20px;
+    font-size: 1.1rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-family: 'Bubblegum Sans', cursive;
+  }
+
+  button:hover {
+    background: #ff8ac7;
+    transform: scale(1.05);
+  }
+
+  .message {
+    margin-top: 15px;
+    font-size: 1.2rem;
+    min-height: 40px;
+  }
+
+  .score-board {
+    margin-top: 15px;
+    font-size: 1rem;
+    color: #a04b8a;
+  }
+
+  .restart-btn {
+    margin-top: 18px;
+    display: none;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>🌸 Nely Game 🌸</h1>
+  <p>Komputer sudah memilih angka antara <strong>1 - 50</strong>.<br>Coba tebak dengan tepat!</p>
+
+  <input type="number" id="guessInput" placeholder="1-50" min="1" max="50">
+  <br>
+  <button id="guessBtn">Tebak!</button>
+
+  <div class="message" id="message"></div>
+
+  <div class="score-board">
+    Percobaan: <span id="attempts">0</span> | Skor: <span id="score">100</span>
+  </div>
+
+  <button class="restart-btn" id="restartBtn">🔄 Main Lagi</button>
+</div>
+
+<script>
+  let secretNumber = Math.floor(Math.random() * 50) + 1;
+  let attempts = 0;
+  let score = 100;
+  let gameOver = false;
+
+  const guessInput = document.getElementById('guessInput');
+  const guessBtn = document.getElementById('guessBtn');
+  const message = document.getElementById('message');
+  const attemptsEl = document.getElementById('attempts');
+  const scoreEl = document.getElementById('score');
+  const restartBtn = document.getElementById('restartBtn');
+
+  guessBtn.addEventListener('click', checkGuess);
+  restartBtn.addEventListener('click', restartGame);
+
+  function checkGuess() {
+    if (gameOver) return;
+
+    const guess = parseInt(guessInput.value);
+    if (isNaN(guess) || guess < 1 || guess > 50) {
+      message.style.color = "red";
+      message.textContent = "Masukkan angka antara 1 hingga 50!";
+      return;
+    }
+
+    attempts++;
+    attemptsEl.textContent = attempts;
+
+    if (guess === secretNumber) {
+      message.style.color = "green";
+      message.innerHTML = `🎉 Hebat! Angkanya adalah <strong>${secretNumber}</strong>.<br>Kamu menang dengan skor ${score}! 🌟`;
+      gameOver = true;
+      restartBtn.style.display = "inline-block";
+    } else if (guess < secretNumber) {
+      message.style.color = varColor();
+      message.textContent = "Terlalu kecil! 🔽";
+      score -= 5;
+    } else {
+      message.style.color = varColor();
+      message.textContent = "Terlalu besar! 🔼";
+      score -= 5;
+    }
+
+    scoreEl.textContent = score;
+
+    if (score <= 0 && !gameOver) {
+      message.style.color = "red";
+      message.textContent = `😢 Kesempatan habis! Angka yang benar adalah ${secretNumber}.`;
+      gameOver = true;
+      restartBtn.style.display = "inline-block";
+    }
+  }
+
+  function restartGame() {
+    secretNumber = Math.floor(Math.random() * 50) + 1;
+    attempts = 0;
+    score = 100;
+    gameOver = false;
+    attemptsEl.textContent = attempts;
+    scoreEl.textContent = score;
+    message.textContent = "";
+    restartBtn.style.display = "none";
+    guessInput.value = "";
+  }
+
+  function varColor(){
+    return "#ff69b4";
+  }
+</script>
+
+</body>
+</html>
